@@ -338,3 +338,7 @@ message UpdateUserRequest {
   User user = 2;  // Goes to JSON body
 }
 ```
+
+## License
+
+**protoc-gen-sphere-binding** is released under the MIT license. [See LICENSE](LICENSE) for details.
