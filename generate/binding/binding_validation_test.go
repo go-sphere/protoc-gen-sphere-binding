@@ -42,7 +42,7 @@ func TestBindingLocationKindValidation(t *testing.T) {
 		},
 		{
 			"BadFormMessage",
-			"field `testdata.invalidbinding.v1.BadFormMessage.inner` of type `message` cannot be bound to \"form\": only scalar, enum and bytes types are supported there",
+			"field `testdata.invalidbinding.v1.BadFormMessage.inner` of type `message` cannot be bound to \"form\": only scalar, enum and bytes types, and singular messages, are supported there",
 		},
 		{
 			"BadHeaderBytes",
@@ -64,6 +64,17 @@ func TestBindingLocationKindValidation(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("GoodFormMessage", func(t *testing.T) {
+		tags, err := extractMessage(byName["GoodFormMessage"], spherebinding.BindingLocation_BINDING_LOCATION_UNSPECIFIED, nil, cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := tags["GoodFormMessage"]
+		if inner, name := got["Inner"].String(), got["Name"].String(); inner != `json:"-"` || name != `form:"name" json:"-"` {
+			t.Errorf("tags: inner %s, name %s", inner, name)
+		}
+	})
 
 	t.Run("GoodScalars", func(t *testing.T) {
 		msg := byName["GoodScalars"]

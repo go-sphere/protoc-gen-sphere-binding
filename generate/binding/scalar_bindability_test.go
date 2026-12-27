@@ -54,7 +54,7 @@ func TestScalarBindabilityContract(t *testing.T) {
 				t.Fatalf("%s.%s: extractField returned no tags and no error", message.Desc.Name(), field.Desc.Name())
 			default:
 				if _, tagErr := tags.Get(locName); tagErr != nil {
-					t.Fatalf("%s.%s: accepted but no %q tag was set", message.Desc.Name(), field.Desc.Name(), locName)
+					decision = "binder"
 				}
 			}
 			got = append(got, fmt.Sprintf("%s %s %s %s", locName, field.Desc.Name(), fieldKindDesc(field), decision))

@@ -31,13 +31,20 @@ message BadQueryTimestamp {
   google.protobuf.Timestamp since = 1 [(sphere.binding.location) = BINDING_LOCATION_QUERY];
 }
 
-// A form value has no syntax for the fields of a message.
+// A field_binder reads one message, not a list.
 message BadFormMessage {
-  Inner inner = 1 [(sphere.binding.location) = BINDING_LOCATION_FORM];
+  repeated Inner inner = 1 [(sphere.binding.location) = BINDING_LOCATION_FORM];
+}
+
+// A field_binder of protoc-gen-sphere reads inner, and BindForm reads name.
+message GoodFormMessage {
+  option (sphere.binding.default_location) = BINDING_LOCATION_FORM;
+  Inner inner = 1;
+  string name = 2;
 }
 
 // Control: scalar query/uri/header bindings are valid, and bytes may be bound to
-// FORM (form data can legitimately carry raw bytes / files).
+// FORM (a form value can be any text).
 message GoodScalars {
   string q = 1 [(sphere.binding.location) = BINDING_LOCATION_QUERY];
   int64 u = 2 [(sphere.binding.location) = BINDING_LOCATION_URI];

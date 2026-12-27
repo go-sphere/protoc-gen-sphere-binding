@@ -168,8 +168,7 @@ func extractMessage(message *protogen.Message, location binding.BindingLocation,
 
 // checkBindable returns an error when the runtime binder cannot read field from
 // location, so that no struct tag is written that it cannot satisfy. FORM takes
-// bytes as well as what isScalarBindable accepts: a form value can be any text,
-// and a bytes field documents an uploaded file.
+// bytes as well as what isScalarBindable accepts: a form value can be any text.
 //
 // Mirrors protoc-gen-sphere's parser.checkScalarBindable and checkFormBindable.
 // The shared fixture testdata/proto/scalar_bindability.proto and its expected
@@ -179,19 +178,28 @@ func checkBindable(field *protogen.Field, location binding.BindingLocation, tag 
 	if isScalarBindable(field) {
 		return nil
 	}
-	supported := "scalar and enum"
+	supported := "scalar and enum types"
 	if location == binding.BindingLocation_BINDING_LOCATION_FORM {
 		if field.Desc.Kind() == protoreflect.BytesKind {
 			return nil
 		}
-		supported = "scalar, enum and bytes"
+		supported = "scalar, enum and bytes types, and singular messages,"
 	}
-	return fmt.Errorf("field `%s` of type `%s` cannot be bound to %q: only %s types are supported there",
+	return fmt.Errorf("field `%s` of type `%s` cannot be bound to %q: only %s are supported there",
 		field.Desc.FullName(),
 		fieldKindDesc(field),
 		tag,
 		supported,
 	)
+}
+
+// needsFieldBinder reports whether a field_binder of protoc-gen-sphere reads the
+// field instead of BindForm. Such a field gets no form tag: the form decoder
+// rejects a struct with a tagged field of a type it cannot read. A message
+// without a field_binder is an error in protoc-gen-sphere.
+func needsFieldBinder(field *protogen.Field, location binding.BindingLocation) bool {
+	return location == binding.BindingLocation_BINDING_LOCATION_FORM &&
+		field.Message != nil && field.Desc.Cardinality() != protoreflect.Repeated
 }
 
 // isScalarBindable reports whether field can be bound from a single string token
@@ -244,14 +252,14 @@ func extractField(field *protogen.Field, location binding.BindingLocation, autoT
 
 	// Add sphere binding tags
 	if tag, ok := noJSONBinding[location]; ok {
-		if err := checkBindable(field, location, tag); err != nil {
-			return nil, err
-		}
-		if err := setTag(fieldTags, tag, fieldName); err != nil {
-			return nil, err
-		}
-		if aliases, exist := config.BindingAliases[tag]; exist {
-			if err := setTagsByKeys(fieldTags, aliases, fieldName); err != nil {
+		if !needsFieldBinder(field, location) {
+			if err := checkBindable(field, location, tag); err != nil {
+				return nil, err
+			}
+			if err := setTag(fieldTags, tag, fieldName); err != nil {
+				return nil, err
+			}
+			if err := setTagsByKeys(fieldTags, config.BindingAliases[tag], fieldName); err != nil {
 				return nil, err
 			}
 		}

@@ -13,10 +13,13 @@
 #   kind     - fieldKindDesc, as printed in the generation-time error
 #   decision - accept: the field is bound in that location
 #              reject: generation fails, the field has no text form the binder reads
+#              binder: protoc-gen-sphere needs a field_binder for the message and
+#                      fails without one; protoc-gen-sphere-binding writes no
+#                      form tag, because BindForm must not see the field
 # QUERY/URI/HEADER accept scalars and enums only: every message field is
 # rejected, well-known types (Timestamp, Duration, wrapperspb.*Value) included,
 # because the httpx form decoders cannot read them from a single token. FORM
-# accepts bytes as well.
+# accepts bytes as well, and a singular message through a field_binder.
 
 query  f_double           double   accept
 query  f_float            float    accept
@@ -202,24 +205,24 @@ form   f_bool             bool     accept
 form   f_string           string   accept
 form   f_bytes            bytes    accept
 form   f_enum             enum     accept
-form   f_message          message  reject
-form   wkt_timestamp      message  reject
-form   wkt_duration       message  reject
-form   wkt_string_value   message  reject
-form   wkt_bytes_value    message  reject
-form   wkt_bool_value     message  reject
-form   wkt_double_value   message  reject
-form   wkt_float_value    message  reject
-form   wkt_int32_value    message  reject
-form   wkt_uint32_value   message  reject
-form   wkt_int64_value    message  reject
-form   wkt_uint64_value   message  reject
-form   wkt_struct         message  reject
-form   wkt_value          message  reject
-form   wkt_list_value     message  reject
-form   wkt_any            message  reject
-form   wkt_field_mask     message  reject
-form   wkt_empty          message  reject
+form   f_message          message  binder
+form   wkt_timestamp      message  binder
+form   wkt_duration       message  binder
+form   wkt_string_value   message  binder
+form   wkt_bytes_value    message  binder
+form   wkt_bool_value     message  binder
+form   wkt_double_value   message  binder
+form   wkt_float_value    message  binder
+form   wkt_int32_value    message  binder
+form   wkt_uint32_value   message  binder
+form   wkt_int64_value    message  binder
+form   wkt_uint64_value   message  binder
+form   wkt_struct         message  binder
+form   wkt_value          message  binder
+form   wkt_list_value     message  binder
+form   wkt_any            message  binder
+form   wkt_field_mask     message  binder
+form   wkt_empty          message  binder
 form   rep_int32          int32    accept
 form   rep_string         string   accept
 form   rep_bytes          bytes    accept
@@ -234,10 +237,10 @@ form   opt_int32          int32    accept
 form   opt_string         string   accept
 form   opt_bytes          bytes    accept
 form   opt_enum           enum     accept
-form   opt_message        message  reject
-form   opt_timestamp      message  reject
+form   opt_message        message  binder
+form   opt_timestamp      message  binder
 form   one_string         string   accept
 form   one_bytes          bytes    accept
 form   one_enum           enum     accept
-form   one_message        message  reject
-form   one_int64_value    message  reject
+form   one_message        message  binder
+form   one_int64_value    message  binder
