@@ -11,8 +11,8 @@ import (
 // TestBindingLocationKindValidation verifies on the binding side that a map /
 // message (well-known types included) / bytes field bound to QUERY / URI /
 // HEADER is rejected at generation time instead of silently emitting a struct
-// tag the runtime binder cannot satisfy. FORM is exempt (form data can carry
-// bytes / files), and scalar fields pass through.
+// tag the runtime binder cannot satisfy. FORM rejects the same types except
+// bytes, and scalar fields pass through.
 func TestBindingLocationKindValidation(t *testing.T) {
 	set := testutil.LoadDescriptorSet(t, "testdata/pb/invalid_binding.pb")
 	plugin := testutil.MustCreatePlugin(t, set, "invalid_binding.proto")
@@ -39,6 +39,10 @@ func TestBindingLocationKindValidation(t *testing.T) {
 		{
 			"BadQueryTimestamp",
 			"field `testdata.invalidbinding.v1.BadQueryTimestamp.since` of type `message` cannot be bound to \"query\": only scalar and enum types are supported there",
+		},
+		{
+			"BadFormMessage",
+			"field `testdata.invalidbinding.v1.BadFormMessage.inner` of type `message` cannot be bound to \"form\": only scalar, enum and bytes types are supported there",
 		},
 		{
 			"BadHeaderBytes",

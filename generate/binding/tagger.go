@@ -22,22 +22,6 @@ var noJSONBinding = map[binding.BindingLocation]string{
 	binding.BindingLocation_BINDING_LOCATION_HEADER: "header",
 }
 
-// scalarBindLocations are the binding locations whose value is decoded from a
-// single string token. A map, bytes or message field (well-known types
-// included) has no scalar text form the runtime decodes, so tagging it for one
-// of these locations produces a struct tag the runtime binder cannot satisfy.
-// FORM is intentionally excluded: form data can legitimately carry
-// files/bytes. Kept in sync with protoc-gen-sphere's
-// parser.checkScalarBindable; the shared fixture
-// testdata/proto/scalar_bindability.proto and its expected table
-// testdata/golden/scalar_bindability.golden pin the decisions in both repos
-// (TestScalarBindabilityContract). Keep them byte-identical; update both.
-var scalarBindLocations = map[binding.BindingLocation]bool{
-	binding.BindingLocation_BINDING_LOCATION_QUERY:  true,
-	binding.BindingLocation_BINDING_LOCATION_URI:    true,
-	binding.BindingLocation_BINDING_LOCATION_HEADER: true,
-}
-
 // extractFile walks every top-level message in file and collects the struct
 // tags that should be applied to the generated Go structs. It is pure: it only
 // reads the descriptor and never touches the filesystem.
@@ -182,12 +166,38 @@ func extractMessage(message *protogen.Message, location binding.BindingLocation,
 	return tags, nil
 }
 
+// checkBindable returns an error when the runtime binder cannot read field from
+// location, so that no struct tag is written that it cannot satisfy. FORM takes
+// bytes as well as what isScalarBindable accepts: a form value can be any text,
+// and a bytes field documents an uploaded file.
+//
+// Mirrors protoc-gen-sphere's parser.checkScalarBindable and checkFormBindable.
+// The shared fixture testdata/proto/scalar_bindability.proto and its expected
+// table testdata/golden/scalar_bindability.golden pin the decisions in both repos
+// (TestScalarBindabilityContract). Keep them byte-identical; update both.
+func checkBindable(field *protogen.Field, location binding.BindingLocation, tag string) error {
+	if isScalarBindable(field) {
+		return nil
+	}
+	supported := "scalar and enum"
+	if location == binding.BindingLocation_BINDING_LOCATION_FORM {
+		if field.Desc.Kind() == protoreflect.BytesKind {
+			return nil
+		}
+		supported = "scalar, enum and bytes"
+	}
+	return fmt.Errorf("field `%s` of type `%s` cannot be bound to %q: only %s types are supported there",
+		field.Desc.FullName(),
+		fieldKindDesc(field),
+		tag,
+		supported,
+	)
+}
+
 // isScalarBindable reports whether field can be bound from a single string token
 // (query/uri/header). Maps, bytes and messages cannot: the form decoders the
 // httpx adapters use have no conversion for well-known types such as
-// Timestamp, Duration or wrapperspb.*Value either. Mirrors protoc-gen-sphere's
-// parser.isScalarBindable; see scalarBindLocations for the shared fixture that
-// guards the two copies.
+// Timestamp, Duration or wrapperspb.*Value either.
 func isScalarBindable(field *protogen.Field) bool {
 	if field.Desc.IsMap() {
 		return false
@@ -234,12 +244,8 @@ func extractField(field *protogen.Field, location binding.BindingLocation, autoT
 
 	// Add sphere binding tags
 	if tag, ok := noJSONBinding[location]; ok {
-		if scalarBindLocations[location] && !isScalarBindable(field) {
-			return nil, fmt.Errorf("field `%s` of type `%s` cannot be bound to %q: only scalar and enum types are supported there",
-				field.Desc.FullName(),
-				fieldKindDesc(field),
-				tag,
-			)
+		if err := checkBindable(field, location, tag); err != nil {
+			return nil, err
 		}
 		if err := setTag(fieldTags, tag, fieldName); err != nil {
 			return nil, err

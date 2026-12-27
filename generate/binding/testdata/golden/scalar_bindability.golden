@@ -12,11 +12,11 @@
 # Columns: location  field  kind  decision
 #   kind     - fieldKindDesc, as printed in the generation-time error
 #   decision - accept: the field is bound in that location
-#              reject: generation fails, the field has no single-token form
+#              reject: generation fails, the field has no text form the binder reads
 # QUERY/URI/HEADER accept scalars and enums only: every message field is
 # rejected, well-known types (Timestamp, Duration, wrapperspb.*Value) included,
 # because the httpx form decoders cannot read them from a single token. FORM
-# accepts every field.
+# accepts bytes as well.
 
 query  f_double           double   accept
 query  f_float            float    accept
@@ -202,42 +202,42 @@ form   f_bool             bool     accept
 form   f_string           string   accept
 form   f_bytes            bytes    accept
 form   f_enum             enum     accept
-form   f_message          message  accept
-form   wkt_timestamp      message  accept
-form   wkt_duration       message  accept
-form   wkt_string_value   message  accept
-form   wkt_bytes_value    message  accept
-form   wkt_bool_value     message  accept
-form   wkt_double_value   message  accept
-form   wkt_float_value    message  accept
-form   wkt_int32_value    message  accept
-form   wkt_uint32_value   message  accept
-form   wkt_int64_value    message  accept
-form   wkt_uint64_value   message  accept
-form   wkt_struct         message  accept
-form   wkt_value          message  accept
-form   wkt_list_value     message  accept
-form   wkt_any            message  accept
-form   wkt_field_mask     message  accept
-form   wkt_empty          message  accept
+form   f_message          message  reject
+form   wkt_timestamp      message  reject
+form   wkt_duration       message  reject
+form   wkt_string_value   message  reject
+form   wkt_bytes_value    message  reject
+form   wkt_bool_value     message  reject
+form   wkt_double_value   message  reject
+form   wkt_float_value    message  reject
+form   wkt_int32_value    message  reject
+form   wkt_uint32_value   message  reject
+form   wkt_int64_value    message  reject
+form   wkt_uint64_value   message  reject
+form   wkt_struct         message  reject
+form   wkt_value          message  reject
+form   wkt_list_value     message  reject
+form   wkt_any            message  reject
+form   wkt_field_mask     message  reject
+form   wkt_empty          message  reject
 form   rep_int32          int32    accept
 form   rep_string         string   accept
 form   rep_bytes          bytes    accept
 form   rep_enum           enum     accept
-form   rep_message        message  accept
-form   rep_timestamp      message  accept
-form   rep_struct         message  accept
-form   map_string_string  map      accept
-form   map_int64_bytes    map      accept
-form   map_string_message map      accept
+form   rep_message        message  reject
+form   rep_timestamp      message  reject
+form   rep_struct         message  reject
+form   map_string_string  map      reject
+form   map_int64_bytes    map      reject
+form   map_string_message map      reject
 form   opt_int32          int32    accept
 form   opt_string         string   accept
 form   opt_bytes          bytes    accept
 form   opt_enum           enum     accept
-form   opt_message        message  accept
-form   opt_timestamp      message  accept
+form   opt_message        message  reject
+form   opt_timestamp      message  reject
 form   one_string         string   accept
 form   one_bytes          bytes    accept
 form   one_enum           enum     accept
-form   one_message        message  accept
-form   one_int64_value    message  accept
+form   one_message        message  reject
+form   one_int64_value    message  reject

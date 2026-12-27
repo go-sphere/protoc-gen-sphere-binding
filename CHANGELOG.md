@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Changed
+
+- **BREAKING**: a `map` or `message` field bound to `FORM` fails generation; the
+  form decoder of `stdx` in httpx no longer reads nested keys. Flatten the
+  fields, or use `JSON`. `bytes` stays allowed. The shared `scalar_bindability`
+  table changes with protoc-gen-sphere.
+
 ## v0.0.7 (2026-11-19)
 
 ### Fixed
