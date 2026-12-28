@@ -23,6 +23,12 @@ message TagsRequest {
 
   // Location plus auto_tags combine: uri tag + the inherited validate tag.
   string id = 4 [(sphere.binding.location) = BINDING_LOCATION_URI];
+
+  // A manual header tag replaces the name derived from the field name.
+  string legacy_token = 5 [
+    (sphere.binding.location) = BINDING_LOCATION_HEADER,
+    (sphere.binding.tags) = "header:\"legacy_token\""
+  ];
 }
 
 message TagsResponse {

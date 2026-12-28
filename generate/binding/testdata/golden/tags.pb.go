@@ -33,7 +33,9 @@ type TagsRequest struct {
 	// Field level auto_tags replaces the message default for this field.
 	Email string `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty" form:"email"`
 	// Location plus auto_tags combine: uri tag + the inherited validate tag.
-	Id            string `protobuf:"bytes,4,opt,name=id,proto3" json:"-" uri:"id" validate:"id"`
+	Id string `protobuf:"bytes,4,opt,name=id,proto3" json:"-" uri:"id" validate:"id"`
+	// A manual header tag replaces the name derived from the field name.
+	LegacyToken   string `protobuf:"bytes,5,opt,name=legacy_token,json=legacyToken,proto3" json:"-" header:"legacy_token" validate:"legacy_token"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -96,6 +98,13 @@ func (x *TagsRequest) GetId() string {
 	return ""
 }
 
+func (x *TagsRequest) GetLegacyToken() string {
+	if x != nil {
+		return x.LegacyToken
+	}
+	return ""
+}
+
 type TagsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Ok            string                 `protobuf:"bytes,1,opt,name=ok,proto3" json:"ok,omitempty"`
@@ -145,13 +154,14 @@ var File_tags_proto protoreflect.FileDescriptor
 const file_tags_proto_rawDesc = "" +
 	"\n" +
 	"\n" +
-	"tags.proto\x12\x10testdata.tags.v1\x1a\x1csphere/binding/binding.proto\"\xb3\x01\n" +
+	"tags.proto\x12\x10testdata.tags.v1\x1a\x1csphere/binding/binding.proto\"\xf9\x01\n" +
 	"\vTagsRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12F\n" +
 	"\bnickname\x18\x02 \x01(\tB*ʝ\xa6\x89\x04\vjson:\"nick\"ʝ\xa6\x89\x04\x13validate:\"required\"R\bnickname\x12 \n" +
 	"\x05email\x18\x03 \x01(\tB\n" +
 	"ҝ\xa6\x89\x04\x04formR\x05email\x12\x16\n" +
-	"\x02id\x18\x04 \x01(\tB\x06\xc0\x9d\xa6\x89\x04\x02R\x02id:\x0e\xaa\x9c\xa6\x89\x04\bvalidate\"\x1e\n" +
+	"\x02id\x18\x04 \x01(\tB\x06\xc0\x9d\xa6\x89\x04\x02R\x02id\x12D\n" +
+	"\flegacy_token\x18\x05 \x01(\tB!\xc0\x9d\xa6\x89\x04\x05ʝ\xa6\x89\x04\x15header:\"legacy_token\"R\vlegacyToken:\x0e\xaa\x9c\xa6\x89\x04\bvalidate\"\x1e\n" +
 	"\fTagsResponse\x12\x0e\n" +
 	"\x02ok\x18\x01 \x01(\tR\x02okB\\ZZgithub.com/go-sphere/protoc-gen-sphere-binding/generate/binding/testdata/gen/tagsv1;tagsv1b\x06proto3"
 

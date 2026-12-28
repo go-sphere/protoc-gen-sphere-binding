@@ -63,7 +63,7 @@ The plugin supports the following binding locations through the `sphere.binding.
 - `BINDING_LOCATION_QUERY`: Fields bound to query parameters (adds `query` tag, sets `json:"-"` when `auto_remove_json` is `true`)
 - `BINDING_LOCATION_URI`: Fields bound to URI path parameters (adds `uri` tag, sets `json:"-"` when `auto_remove_json` is `true`)
 - `BINDING_LOCATION_FORM`: Fields bound to form parameters (adds `form` tag, sets `json:"-"` when `auto_remove_json` is `true`)
-- `BINDING_LOCATION_HEADER`: Fields bound to HTTP headers (adds `header` tag, sets `json:"-"` when `auto_remove_json` is `true`)
+- `BINDING_LOCATION_HEADER`: Fields bound to HTTP headers (adds `header` tag, sets `json:"-"` when `auto_remove_json` is `true`). The header name is the field name with hyphens for underscores: `last_event_id` gets `header:"last-event-id"`, which reads `Last-Event-ID`. For another name, set the tag yourself: `(sphere.binding.tags) = "header:\"x_token\""`
 - `BINDING_LOCATION_UNSPECIFIED`: When omitted, the field inherits the message-level `default_location` (or for a real oneof member, `default_oneof_location`). When set explicitly on a field, it overrides `default_location` / `default_oneof_location` and keeps the field in the JSON body (no non-JSON tag or `json:"-"` is added)
 
 `QUERY`, `URI` and `HEADER` decode from a single string token, so they are valid only on scalar and enum fields. Annotating a `map`, `bytes` or `message` field with one of these locations is a generation-time error, well-known types such as `Timestamp`, `Duration` and `wrapperspb.*Value` included: the httpx query/uri/header decoders cannot read them from a single token. `FORM` accepts `bytes` as well, as the text of a form value, but no `map` or repeated `message` field. A singular `message` field bound to `FORM` gets no `form` tag, only `json:"-"` when `auto_remove_json` is `true`: a `field_binder` of `protoc-gen-sphere` reads it, for example from an uploaded file, and `protoc-gen-sphere` fails when there is none. `JSON` accepts any type.
@@ -160,7 +160,7 @@ type RunTestRequest struct {
     EnumTest1     []TestEnum             `protobuf:"varint,7,rep,packed,name=enum_test1,json=enumTest1,proto3,enum=shared.v1.TestEnum" json:"-" query:"enum_test1" sphere:"enum_test1"`
     
     // Header binding
-    AuthToken     string                 `protobuf:"bytes,8,opt,name=auth_token,json=authToken,proto3" json:"-" header:"auth_token"`
+    AuthToken     string                 `protobuf:"bytes,8,opt,name=auth_token,json=authToken,proto3" json:"-" header:"auth-token"`
     
     unknownFields protoimpl.UnknownFields
     sizeCache     protoimpl.SizeCache
@@ -289,7 +289,7 @@ This plugin works perfectly with `protoc-gen-sphere` to create complete HTTP han
 
 ## Best Practices
 
-1. **Use meaningful field names**: Field names become tag values, so use clear, descriptive names
+1. **Use meaningful field names**: Field names become tag values (with hyphens for `HEADER`), so use clear, descriptive names
 2. **Validate URI parameters**: Always validate path parameters since they come from untrusted input
 3. **Group related bindings**: Keep related query parameters together in your proto definition
 4. **Document your APIs**: Use comments in proto files as they may be used in generated documentation

@@ -233,6 +233,15 @@ func fieldKindDesc(field *protogen.Field) string {
 	}
 }
 
+// headerName returns the header a field binds to by default. HTTP header names
+// use hyphens, and nginx drops a request header with an underscore by default.
+//
+// Mirrored by hand in protoc-gen-sphere's parser.headerName, which puts the name
+// in the Swagger docs.
+func headerName(fieldName string) string {
+	return strings.ReplaceAll(fieldName, "_", "-")
+}
+
 func extractField(field *protogen.Field, location binding.BindingLocation, autoTags []string, config *Config) (*structtag.Tags, error) {
 	location, autoTags = resolveLocationAndAutoTags(
 		field.Desc.Options(),
@@ -256,10 +265,14 @@ func extractField(field *protogen.Field, location binding.BindingLocation, autoT
 			if err := checkBindable(field, location, tag); err != nil {
 				return nil, err
 			}
-			if err := setTag(fieldTags, tag, fieldName); err != nil {
+			name := fieldName
+			if location == binding.BindingLocation_BINDING_LOCATION_HEADER {
+				name = headerName(fieldName)
+			}
+			if err := setTag(fieldTags, tag, name); err != nil {
 				return nil, err
 			}
-			if err := setTagsByKeys(fieldTags, config.BindingAliases[tag], fieldName); err != nil {
+			if err := setTagsByKeys(fieldTags, config.BindingAliases[tag], name); err != nil {
 				return nil, err
 			}
 		}
